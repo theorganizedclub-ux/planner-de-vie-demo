@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark light">
 <title>Planner de vie</title>
 <meta name="description" content="Un planner de vie apaisant pour les cerveaux TDAH, pour les jours qui ne se passent pas comme prévu.">
-<link rel="icon" href="./icons/icon-192.png?v=504a25b">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=504a25b">
+<link rel="icon" href="./icons/icon-192.png?v=bb5167f">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=bb5167f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Planner de vie">
@@ -3123,7 +3123,7 @@ const FINANCE_STRINGS = {
 'fn.db.every.monthly': 'Tous les mois',
 'fn.db.every.fortnightly': 'Toutes les deux semaines',
 'fn.db.every.weekly': 'Toutes les semaines',
-'fn.db.rateBody': 'Mettez 0 pour une dette sans intérêts.',
+'fn.db.rateBody': 'Les intérêts s\'ajoutent chaque mois, le même jour du mois que celui où vous avez entré le solde. Mettez 0 pour une dette sans intérêts, comme un paiement en plusieurs fois à 0 %.',
 'fn.db.card': 'C\'est une carte de crédit que j\'utilise encore',
 'fn.db.cardBody': 'Ce que vous dépensez avec peut être ajouté à la dette avec Ajouter un achat.',
 'fn.db.hold': 'Comment le minimum est retiré du Reste à dépenser',
@@ -3134,7 +3134,7 @@ const FINANCE_STRINGS = {
 'fn.db.holdBody.spread': 'Mis de côté petit à petit entre un paiement et le suivant, pour ne jamais tomber d\'un coup.',
 'fn.db.holdBody.now': 'Le prochain minimum entier est retiré du montant du jour dès maintenant, même s\'il tombe après la paie.',
 'fn.db.autopay': 'Prélèvement automatique',
-'fn.db.autopayBody': 'Le minimum est prélevé automatiquement. Il reste mis de côté jusqu\'à sa date, et se marque payé ce jour-là.',
+'fn.db.autopayBody': 'Le minimum est prélevé automatiquement. Il reste mis de côté jusqu\'à sa date, et se marque payé ce jour-là, depuis le compte choisi dans Payer depuis.',
 'fn.db.save': 'Enregistrer la dette',
 'fn.db.saved': '{name} enregistrée',
 'fn.db.cardInUse': 'Carte utilisée',
@@ -3317,7 +3317,7 @@ const FINANCE_STRINGS = {
 'fn.ac.before': 'Avant',
 'fn.ac.changeLabel': 'Variation',
 'fn.ac.lastChecked': 'Dernière vérification',
-'fn.ac.note': 'Un solde suit ce que vous notez sur le compte : dépenses, rentrées et transferts. Ajuster le solde le règle sur ce qu\'indique votre banque. Rien ici ne change votre Reste à dépenser.',
+'fn.ac.note': 'Un solde suit ce que vous notez sur le compte : dépenses, rentrées, factures, paiements de dettes et transferts. Ajuster le solde le règle sur ce qu\'indique votre banque. Rien ici ne change votre Reste à dépenser.',
 'fn.ac.boxHave': 'SUR VOS COMPTES',
 'fn.ac.boxOwe': 'CE QUE VOUS DEVEZ',
 'fn.ac.boxNet': 'NET',
@@ -3549,6 +3549,22 @@ const FINANCE_STRINGS = {
 'fn.db.hKind.start': 'Départ',
 'fn.db.hKind.payment': 'Payé',
 'fn.db.hKind.charge': 'Achat',
+'fn.db.hKind.interest': 'Intérêts',
+'fn.db.hKind.card': 'Achat par carte',
+'fn.db.hKind.refund': 'Remboursement',
+'fn.db.hInterest': 'Intérêts ajoutés',
+'fn.db.payFrom': 'Payer depuis',
+'fn.db.payFromBody': 'Les paiements sortent de ce compte, y compris les prélèvements automatiques.',
+'fn.db.paidFrom': 'Payé depuis',
+'fn.db.noAccount': 'Aucun compte',
+'fn.db.cardAcct': 'Compte de la carte (facultatif)',
+'fn.db.cardAcctBody': 'Seulement si cette dette est tout le solde de cette carte. Les deux restent alors pareils : ce que vous dépensez avec la carte s\'ajoute à cette dette, et les paiements arrivent sur la carte. Ne reliez pas un paiement en plusieurs fois qui n\'est qu\'une partie de la carte.',
+'fn.db.cardBal': 'Quel solde est le bon ?',
+'fn.db.cardBalBody': 'Les deux afficheront ce montant une fois reliés.',
+'fn.db.cardBalCard': 'Celui du compte de la carte : {amount}',
+'fn.db.cardBalDebt': 'Celui de cette dette : {amount}',
+'fn.db.cardAcctNone': 'Pas reliée',
+'fn.ac.hKind.debt': 'Paiement de dette',
 'fn.db.hRemove': 'Retirer les {amount} du {when}',
 'fn.db.hRemovedPay': 'Paiement retiré',
 'fn.db.hRemovedCharge': 'Achat retiré',
@@ -8142,7 +8158,9 @@ const n = Math.round(Number(v));
 return Math.max(signed ? -1e11 : 0, Math.min(1e11, n));
 };
 const fnIcon = (v) => fnText(v, 16);
-const fnEntries = (v, max) => fnList(v).filter((x) => x.id && isFnDay(x.day) && Number.isFinite(Number(x.cents))).map((x) => ({ id: String(x.id), day: x.day, cents: Math.round(Number(x.cents)) })).slice(0, max);
+const fnAt = (x, src) => (src && Number.isFinite(src.at) && src.at > 0 ? { ...x, at: Math.round(src.at) } : x);
+const stampAt = () => Date.now();
+const fnEntries = (v, max) => fnList(v).filter((x) => x.id && isFnDay(x.day) && Number.isFinite(Number(x.cents))).map((x) => fnAt({ id: String(x.id), day: x.day, cents: Math.round(Number(x.cents)) }, x)).slice(0, max);
 const ACCOUNT_KINDS = ['checking', 'savings', 'cash', 'credit', 'investment', 'other'];
 const ACCOUNT_ICONS = { checking: '🏦', savings: '🐷', cash: '💵', credit: '💳', investment: '📈', other: '👛' };
 const WISH_WAITS = [1, 3, 7, 14, 30];
@@ -8171,6 +8189,7 @@ note: fnText(f.note, 80),
 incomeId: f.incomeId ? String(f.incomeId) : null,
 due: f.incomeId ? fnDay(f.due) : null,
 acctId: f.acctId ? String(f.acctId) : null,
+...(Number.isFinite(f.at) && f.at > 0 ? { at: Math.round(f.at) } : {}),
 };
 }
 function makeAccount(f, { id }) {
@@ -8189,24 +8208,42 @@ name: fnText(f.name, 60),
 kind,
 startCents,
 startDay,
-checks: checks.map((x) => ({ id: String(x.id), day: x.day, cents: Math.max(-1e11, Math.min(1e11, x.cents)) })),
+checks: checks.map((x) => fnAt({ id: String(x.id), day: x.day, cents: Math.max(-1e11, Math.min(1e11, x.cents)) }, x)),
 notes: fnText(f.notes, 300),
 closed: !!f.closed,
 };
 }
+function defaultAcctId(state) {
+const open = (state.finance.accounts || []).filter((a) => !a.closed);
+return ((open.find((a) => a.kind === 'checking') || open[0]) || {}).id || null;
+}
+function billAcctId(state, b) {
+return b.acctId && (state.finance.accounts || []).some((a) => a.id === b.acctId) ? b.acctId : defaultAcctId(state);
+}
 function accountState(state, a) {
-const after = (d) => !a.startDay || (d && d > a.startDay);
+const after = (d) => !a.startDay || (d && d >= a.startDay);
 const ev = [];
-for (const s of state.money.left.spends) if (s.acctId === a.id && after(s.day)) ev.push({ kind: s.cents < 0 ? 'refund' : 'spend', id: s.id, day: s.day, cents: -s.cents, note: s.note, catId: s.catId || null, envId: s.envId || null });
-for (const r of state.finance.received) if (r.acctId === a.id && after(r.day)) ev.push({ kind: 'in', id: r.id, day: r.day, cents: r.cents, note: r.note });
-for (const b of state.money.bills || []) if (b.acctId === a.id && b.amountCents) (b.paidOn || []).forEach((on, i) => { const day = on || b.paid[i]; if (after(day)) ev.push({ kind: 'bill', id: `${b.id}:${b.paid[i]}`, day, cents: -b.amountCents, note: b.name }); });
+for (const s of state.money.left.spends) if (s.acctId === a.id && after(s.day)) ev.push({ kind: s.cents < 0 ? 'refund' : 'spend', id: s.id, day: s.day, at: s.at, cents: -s.cents, note: s.note, catId: s.catId || null, envId: s.envId || null });
+for (const r of state.finance.received) if (r.acctId === a.id && after(r.day)) ev.push({ kind: 'in', id: r.id, day: r.day, at: r.at, cents: r.cents, note: r.note });
+for (const b of state.money.bills || []) if (b.amountCents && billAcctId(state, b) === a.id) (b.paid || []).forEach((due, i) => { const day = (b.paidOn && b.paidOn[i]) || due; if (after(day)) ev.push({ kind: 'bill', id: `${b.id}:${due}`, day, cents: -b.amountCents, note: b.name }); });
 for (const tr of state.finance.transfers) {
 if (!after(tr.day)) continue;
-if (tr.fromId === a.id) ev.push({ kind: 'transfer', id: tr.id, day: tr.day, cents: -tr.cents, otherId: tr.toId, dir: 'to', note: tr.note });
-if (tr.toId === a.id) ev.push({ kind: 'transfer', id: tr.id, day: tr.day, cents: tr.cents, otherId: tr.fromId, dir: 'from', note: tr.note });
+if (tr.fromId === a.id) ev.push({ kind: 'transfer', id: tr.id, day: tr.day, at: tr.at, cents: -tr.cents, otherId: tr.toId, dir: 'to', note: tr.note });
+if (tr.toId === a.id) ev.push({ kind: 'transfer', id: tr.id, day: tr.day, at: tr.at, cents: tr.cents, otherId: tr.fromId, dir: 'from', note: tr.note });
 }
-for (const c of a.checks) ev.push({ kind: 'check', id: c.id, day: c.day, set: c.cents });
-ev.sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : (x.kind === 'check') - (y.kind === 'check')));
+for (const d of state.finance.debts || []) for (const p of d.payments || []) {
+if (p.kind === 'refund' || !after(p.day)) continue;
+if (p.acctId === a.id) ev.push({ kind: 'debt', id: p.id, day: p.day, at: p.at, cents: -p.cents, note: d.name });
+if (d.cardAcctId === a.id && p.acctId !== a.id) ev.push({ kind: 'debt', id: `${p.id}:card`, day: p.day, at: p.at, cents: p.cents, note: d.name });
+}
+for (const c of a.checks) ev.push({ kind: 'check', id: c.id, day: c.day, at: c.at, set: c.cents });
+const isCheck = (e) => e.kind === 'check';
+ev.sort((x, y) => {
+if (x.day !== y.day) return x.day < y.day ? -1 : 1;
+if (isCheck(x) === isCheck(y)) return 0;
+if (x.at && y.at && x.at !== y.at) return x.at - y.at;
+return isCheck(x) - isCheck(y);
+});
 let bal = a.startCents || 0;
 let inC = 0; let outC = 0; let fixed = 0;
 for (const e of ev) {
@@ -8262,8 +8299,14 @@ balanceCents: fnCents(f.balanceCents) || 0,
 minCents: fnCents(f.minCents),
 ratePct: Number.isFinite(rate) && rate > 0 ? Math.min(100, Math.round(rate * 100) / 100) : 0,
 nextDue: fnDay(f.nextDue),
-payments: fnEntries(f.payments, FN_LIMITS.entries).filter((x) => x.cents > 0).map((x) => ({ ...x, due: fnDay((fnList(f.payments).find((y) => String(y.id) === x.id) || {}).due) })),
-charges: fnEntries(f.charges, FN_LIMITS.entries).filter((x) => x.cents > 0).map((x) => ({ ...x, note: fnText((fnList(f.charges).find((y) => String(y.id) === x.id) || {}).note, 80) })),
+payments: fnEntries(f.payments, FN_LIMITS.entries).filter((x) => x.cents > 0).map((x) => {
+const raw = fnList(f.payments).find((y) => String(y.id) === x.id) || {};
+return { ...x, due: fnDay(raw.due), ...(raw.acctId ? { acctId: String(raw.acctId) } : {}), ...(raw.kind === 'refund' ? { kind: 'refund', spendId: String(raw.spendId || '') } : {}) };
+}),
+charges: fnEntries(f.charges, FN_LIMITS.entries).filter((x) => x.cents > 0).map((x) => {
+const raw = fnList(f.charges).find((y) => String(y.id) === x.id) || {};
+return { ...x, note: fnText(raw.note, 80), ...(raw.kind === 'interest' ? { kind: 'interest' } : raw.kind === 'card' ? { kind: 'card', spendId: String(raw.spendId || '') } : {}) };
+}),
 startDay: fnDay(f.startDay),
 startCents: fnCents(f.startCents),
 minType: f.minType === 'percent' ? 'percent' : 'fixed',
@@ -8274,6 +8317,12 @@ card: !!f.card,
 hold: DEBT_HOLDS.includes(f.hold) ? f.hold : 'due',
 autopay: !!f.autopay,
 autoDeclined: (Array.isArray(f.autoDeclined) ? f.autoDeclined : []).filter(isFnDay).slice(0, 24),
+payFromId: f.payFromId ? String(f.payFromId) : null,
+cardAcctId: f.cardAcctId ? String(f.cardAcctId) : null,
+linkDay: fnDay(f.linkDay),
+linkAt: Number.isFinite(f.linkAt) && f.linkAt > 0 ? Math.round(f.linkAt) : null,
+linkV: f.linkV === 2 ? 2 : null,
+interestNext: fnDay(f.interestNext),
 };
 if (d.startCents === null) {
 d.startCents = Math.max(0, d.balanceCents + d.payments.reduce((n, p) => n + p.cents, 0) - d.charges.reduce((n, c) => n + c.cents, 0));
@@ -8308,7 +8357,7 @@ if (!Number.isFinite(x.startCents)) {
 const last = a.checks.length ? a.checks[a.checks.length - 1] : null;
 const since = last ? last.day : a.startDay;
 let moved = 0;
-for (const tr of fnList(f.transfers)) if (tr && tr.day && (!since || tr.day > since)) { if (tr.fromId === a.id) moved -= tr.cents || 0; if (tr.toId === a.id) moved += tr.cents || 0; }
+for (const tr of fnList(f.transfers)) if (tr && tr.day && (!since || tr.day > since || (!last && tr.day === since))) { if (tr.fromId === a.id) moved -= tr.cents || 0; if (tr.toId === a.id) moved += tr.cents || 0; }
 if (moved) { if (last) last.cents -= moved; else a.startCents -= moved; }
 }
 return a;
@@ -8325,7 +8374,7 @@ accounts,
 envelopes,
 envelopeMoves: fnList(f.envelopeMoves).map((x) => makeEnvelopeMove(x, { id: x.id })).filter((x) => x.id && x.day && x.cents > 0 && envIds.has(x.fromId) && envIds.has(x.toId) && x.fromId !== x.toId).slice(0, FN_LIMITS.envelopeMoves),
 goals: fnList(f.goals).filter(named).map((x) => makeSavingsGoal(x, { id: x.id })).slice(0, FN_LIMITS.goals),
-debts: fnList(f.debts).filter(named).map((x) => makeDebt(x, { id: x.id })).slice(0, FN_LIMITS.debts),
+debts: repairCardLinks(fnList(f.debts).filter(named).map((x) => makeDebt(x, { id: x.id })).slice(0, FN_LIMITS.debts), accounts),
 wishes: fnList(f.wishes).filter(named).map((x) => makeWish(x, { id: x.id })).slice(0, FN_LIMITS.wishes),
 transfers: fnList(f.transfers).map((x) => makeTransfer(x, { id: x.id })).filter((x) => x.id && x.day && x.cents > 0 && acctIds.has(x.fromId) && acctIds.has(x.toId) && x.fromId !== x.toId).slice(0, FN_LIMITS.transfers),
 debtOrder: DEBT_ORDERS.includes(f.debtOrder) ? f.debtOrder : 'snowball',
@@ -8372,8 +8421,8 @@ const rows = [];
 const inMonth = (d) => monthOf(d) === month;
 for (const s of state.money.left.spends) if (inMonth(s.day)) rows.push({ kind: 'out', source: 'spend', id: s.id, day: s.day, cents: s.cents, note: s.note, envId: spendEnvId(state.finance, s), ownEnvId: s.envId || null, catId: s.catId || null, splitId: s.splitId || null, acctId: s.acctId || null });
 for (const r of state.finance.received) if (inMonth(r.day)) rows.push({ kind: 'in', source: 'in', id: r.id, day: r.day, cents: r.cents, note: r.note, acctId: r.acctId });
-for (const b of state.money.bills) b.paid.forEach((due, i) => { const d = (b.paidOn && b.paidOn[i]) || due; if (inMonth(d) && b.amountCents) rows.push({ kind: 'out', source: 'bill', id: `${b.id}-${due}`, day: d, cents: b.amountCents, note: b.name, icon: b.icon || '🧾' }); });
-for (const debt of state.finance.debts) for (const p of debt.payments) if (inMonth(p.day)) rows.push({ kind: 'out', source: 'debt', id: p.id, day: p.day, cents: p.cents, note: debt.name, icon: debt.icon || '💳' });
+for (const b of state.money.bills) b.paid.forEach((due, i) => { const d = (b.paidOn && b.paidOn[i]) || due; if (inMonth(d) && b.amountCents) rows.push({ kind: 'out', source: 'bill', id: `${b.id}-${due}`, day: d, cents: b.amountCents, note: b.name, icon: b.icon || '🧾', acctId: billAcctId(state, b) }); });
+for (const debt of state.finance.debts) for (const p of debt.payments) if (inMonth(p.day) && p.kind !== 'refund') rows.push({ kind: 'out', source: 'debt', id: p.id, day: p.day, cents: p.cents, note: debt.name, icon: debt.icon || '💳', acctId: p.acctId || null });
 rows.sort((a, b) => (a.day === b.day ? 0 : a.day < b.day ? 1 : -1));
 const total = (k) => rows.filter((r) => r.kind === k).reduce((n, r) => n + r.cents, 0);
 return { rows, inCents: total('in'), outCents: total('out') };
@@ -8416,10 +8465,10 @@ const left = target === null ? null : target - spent;
 return { spent, left, part: target ? Math.min(100, Math.round((spent / target) * 100)) : (target === 0 && spent > 0 ? 100 : 0), over: left !== null && left < 0, target, moved };
 }
 function setBalance(account, cents, day) {
-account.checks = [...account.checks.filter((c) => c.day !== day), { id: `c${day}`, day, cents }];
+account.checks = [...account.checks.filter((c) => c.day !== day), { id: `c${day}`, day, cents, at: stampAt() }];
 }
 function makeTransfer(f, { id }) {
-return { id: String(id || ''), day: fnDay(f.day), fromId: String(f.fromId || ''), toId: String(f.toId || ''), cents: fnCents(f.cents) || 0, note: fnText(f.note, 120) };
+return { id: String(id || ''), day: fnDay(f.day), fromId: String(f.fromId || ''), toId: String(f.toId || ''), cents: fnCents(f.cents) || 0, note: fnText(f.note, 120), ...(Number.isFinite(f.at) && f.at > 0 ? { at: Math.round(f.at) } : {}) };
 }
 function netWorth(state) {
 let have = 0;
@@ -8427,7 +8476,7 @@ let owe = 0;
 for (const a of state.finance.accounts) {
 if (a.closed) continue;
 const now = accountNow(state, a);
-if (a.kind === 'credit') owe += Math.abs(now);
+if (a.kind === 'credit') { if (!state.finance.debts.some((d) => d.cardAcctId === a.id)) owe += Math.abs(now); }
 else have += now;
 }
 for (const d of state.finance.debts) owe += d.balanceCents;
@@ -8481,25 +8530,103 @@ const from = addDays(d.nextDue, -cycle);
 const part = Math.max(0, Math.min(cycle, daysBetween(from, horizon || today)));
 return Math.round((min * part) / cycle);
 }
-function payDebt(debt, { day, cents, id }) {
+function payDebt(debt, { day, cents, id, acctId = null }) {
 const paid = Math.max(0, Math.min(cents, debt.balanceCents));
 if (!paid) return null;
 debt.balanceCents -= paid;
-debt.payments.unshift({ id, day, cents: paid, due: debt.nextDue || null });
+debt.payments.unshift({ id, day, cents: paid, due: debt.nextDue || null, at: stampAt(), ...(acctId ? { acctId } : {}) });
 if (debt.nextDue && debt.nextDue <= addDays(day, 20)) debt.nextDue = nextBillDate({ every: debt.every || 'monthly' }, debt.nextDue);
 return paid;
 }
-function settleDebtAutopay(debts, today, newPaymentId) {
+function debtMonthsOn(day, k) {
+const y = Number(day.slice(0, 4)); const m = Number(day.slice(5, 7)) - 1 + k; const d = Number(day.slice(8, 10));
+const yy = y + Math.floor(m / 12); const mm = ((m % 12) + 12) % 12;
+const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+return `${yy}-${String(mm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+function nextInterestDay(d, day) {
+const from = d.startDay || day;
+let k = 1;
+let x = debtMonthsOn(from, k);
+while (x <= day && k < 1200) { k += 1; x = debtMonthsOn(from, k); }
+return x;
+}
+function debtPayFrom(state, d) {
+const ok = (id) => id && (state.finance.accounts || []).some((a) => a.id === id && a.kind !== 'credit' && !a.closed);
+if (ok(d.payFromId)) return d.payFromId;
+const id = defaultAcctId(state);
+return ok(id) ? id : null;
+}
+function settleDebtAutopay(debts, today, newPaymentId, state = null) {
+return settleDebts(debts, today, newPaymentId, state).paid;
+}
+function settleDebts(debts, today, newPaymentId, state = null) {
 let n = 0;
+let changed = false;
 for (const d of debts) {
+if (!d.interestNext) { d.interestNext = nextInterestDay(d, today); changed = true; }
 let guard = 0;
-while (d.autopay && d.balanceCents > 0 && d.nextDue && d.nextDue <= today && !(d.autoDeclined || []).includes(d.nextDue) && guard++ < 60) {
-const due = d.nextDue;
-if (!payDebt(d, { day: due, cents: debtMinNow(d), id: newPaymentId() })) break;
+while (guard++ < 120) {
+const payDue = d.autopay && d.balanceCents > 0 && d.nextDue && d.nextDue <= today && !(d.autoDeclined || []).includes(d.nextDue) ? d.nextDue : null;
+const intDue = d.interestNext <= today ? d.interestNext : null;
+if (payDue && (!intDue || payDue <= intDue)) {
+if (!payDebt(d, { day: payDue, cents: debtMinNow(d), id: newPaymentId(), acctId: state ? debtPayFrom(state, d) : null })) break;
 n += 1;
+} else if (intDue) {
+const add = d.ratePct > 0 && d.balanceCents > 0 ? Math.round((d.balanceCents * d.ratePct) / 1200) : 0;
+if (add > 0) { d.balanceCents += add; d.charges.unshift({ id: newPaymentId(), day: intDue, cents: add, note: '', kind: 'interest' }); }
+d.interestNext = nextInterestDay(d, intDue);
+changed = true;
+} else break;
 }
 }
-return n;
+return { paid: n, changed: changed || n > 0 };
+}
+function repairCardLinks(debts, accounts) {
+for (const d of debts) {
+if (!d.cardAcctId || d.linkV === 2) continue;
+const a = accounts.find((x) => x.id === d.cardAcctId);
+if (a && d.linkDay && d.linkAt) a.checks = a.checks.filter((c) => !(c.day === d.linkDay && c.at && Math.abs(c.at - d.linkAt) < 10000));
+for (const c of d.charges) if (c.kind === 'card') d.balanceCents -= c.cents;
+for (const p of d.payments) if (p.kind === 'refund') d.balanceCents += p.cents;
+d.charges = d.charges.filter((c) => c.kind !== 'card');
+d.payments = d.payments.filter((p) => p.kind !== 'refund');
+d.balanceCents = Math.max(0, d.balanceCents);
+d.cardAcctId = null; d.linkDay = null; d.linkAt = null;
+}
+return debts;
+}
+function syncCardDebts(state) {
+const spends = (state.money && state.money.left && state.money.left.spends) || [];
+for (const d of state.finance.debts) {
+const linked = d.cardAcctId && state.finance.accounts.some((a) => a.id === d.cardAcctId);
+const want = new Map();
+if (linked && d.linkDay) {
+for (const s of spends) {
+if (s.acctId !== d.cardAcctId || !s.cents || !s.day) continue;
+if (s.day < d.linkDay || (s.day === d.linkDay && !(d.linkAt && s.at && s.at > d.linkAt))) continue;
+want.set(String(s.id), s);
+}
+}
+d.charges = d.charges.filter((c) => {
+if (c.kind !== 'card') return true;
+const s = want.get(c.spendId);
+if (s && s.cents === c.cents && s.day === c.day) { want.delete(c.spendId); return true; }
+d.balanceCents -= c.cents;
+return false;
+});
+d.payments = d.payments.filter((p) => {
+if (p.kind !== 'refund') return true;
+const s = want.get(p.spendId);
+if (s && -s.cents === p.cents && s.day === p.day) { want.delete(p.spendId); return true; }
+d.balanceCents += p.cents;
+return false;
+});
+for (const s of want.values()) {
+if (s.cents > 0) { d.balanceCents += s.cents; d.charges.unshift({ id: `cs-${s.id}`, day: s.day, cents: s.cents, note: s.note || '', kind: 'card', spendId: String(s.id) }); }
+else { d.balanceCents += s.cents; d.payments.unshift({ id: `cr-${s.id}`, day: s.day, cents: -s.cents, due: null, kind: 'refund', spendId: String(s.id) }); }
+}
+}
 }
 function unpayDebt(debt, paymentId) {
 const p = debt.payments.find((x) => x.id === paymentId);
@@ -8525,9 +8652,9 @@ return debt.payments.reduce((n, p) => n + Math.max(0, p.cents - (debt.minCents |
 }
 function debtHistory(debt) {
 const ev = [
-...debt.payments.map((p) => ({ kind: 'payment', id: p.id, day: p.day, cents: -p.cents })),
-...debt.charges.map((c) => ({ kind: 'charge', id: c.id, day: c.day, cents: c.cents, note: c.note })),
-].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+...debt.payments.map((p) => ({ kind: p.kind === 'refund' ? 'refund' : 'payment', id: p.id, day: p.day, cents: -p.cents, acctId: p.acctId || null })),
+...debt.charges.map((c) => ({ kind: c.kind === 'interest' ? 'interest' : c.kind === 'card' ? 'card' : 'charge', id: c.id, day: c.day, cents: c.cents, note: c.note })),
+].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : (b.kind === 'interest') - (a.kind === 'interest')));
 let owed = debt.balanceCents;
 const rows = ev.map((e) => { const r = { ...e, owed }; owed -= e.cents; return r; });
 return { rows, start: { kind: 'start', day: debt.startDay, cents: debt.startCents, owed: debt.startCents } };
@@ -11022,7 +11149,7 @@ left: {
 amountCents: Number.isFinite(left.amountCents) ? Math.round(left.amountCents) : null,
 asOf: isDay(left.asOf) ? left.asOf : null,
 payday: isDay(left.payday) ? left.payday : null,
-spends: (list(left.spends) || []).filter((x) => x.id && isDay(x.day) && Number.isFinite(x.cents)).map((x) => ({ id: String(x.id), day: x.day, cents: Math.round(x.cents), note: str(x.note, 80), ...(x.envId ? { envId: String(x.envId) } : {}), ...(x.acctId ? { acctId: String(x.acctId) } : {}), ...(x.catId ? { catId: String(x.catId).slice(0, 40) } : {}), ...(x.splitId ? { splitId: String(x.splitId).slice(0, 40) } : {}) })).slice(0, 2000),
+spends: (list(left.spends) || []).filter((x) => x.id && isDay(x.day) && Number.isFinite(x.cents)).map((x) => ({ id: String(x.id), day: x.day, cents: Math.round(x.cents), note: str(x.note, 80), ...(x.envId ? { envId: String(x.envId) } : {}), ...(x.acctId ? { acctId: String(x.acctId) } : {}), ...(x.catId ? { catId: String(x.catId).slice(0, 40) } : {}), ...(x.splitId ? { splitId: String(x.splitId).slice(0, 40) } : {}), ...(Number.isFinite(x.at) && x.at > 0 ? { at: Math.round(x.at) } : {}) })).slice(0, 2000),
 chips: Array.isArray(left.chips) ? left.chips.filter((x) => x && x.id && Number.isFinite(x.cents) && x.cents > 0 && str(x.note, 40)).map((x) => ({ id: String(x.id), note: str(x.note, 40), cents: Math.round(x.cents), ...(x.envId ? { envId: String(x.envId) } : {}) })).slice(0, 8) : null,
 },
 categories: normaliseSpendCats(money.categories),
@@ -13254,7 +13381,7 @@ e.preventDefault();
 const cents = parseAmount(amount.value, currencyOf(ctx.state.money));
 if (!cents) { amount.focus(); return; }
 close();
-ctx.commit((s) => { s.money.left.spends.unshift({ id: newId('sp'), day: today, cents, note: note.value.trim().slice(0, 80), ...(env && env.value ? { envId: env.value } : {}) }); }, t('left.spentToast', { amount: money(ctx, cents) }));
+ctx.commit((s) => { s.money.left.spends.unshift({ id: newId('sp'), day: today, at: Date.now(), cents, note: note.value.trim().slice(0, 80), ...(env && env.value ? { envId: env.value } : {}) }); }, t('left.spentToast', { amount: money(ctx, cents) }));
 },
 }, [
 el('label', { class: 'label', for: 'ds-amount', text: t('left.spendAmount') }), amount,
@@ -13540,7 +13667,7 @@ const tapCard = l ? el('section', { class: 'card dashcard', 'aria-labelledby': '
 el('div', { class: 'dashcard__head' }, [el('h2', { class: 'block__title grow', id: 'dash-tap', text: t('dash.tap') }), el('button', { class: 'linkbtn', type: 'button', id: 'chips-edit', text: t('chips.edit'), onClick: () => openChipsSheet(ctx) })]),
 taps.length ? el('div', { class: 'row wrap' }, taps.map((x, n) => el('button', {
 class: 'dashtap', type: 'button', id: `dash-tap-${n}`,
-onClick: () => ctx.commit((s) => { s.money.left.spends.unshift({ id: newId('sp'), day: today, cents: x.cents, note: x.note, ...(x.envId ? { envId: x.envId } : {}) }); }, t('left.spentToast', { amount: money(ctx, x.cents) })),
+onClick: () => ctx.commit((s) => { s.money.left.spends.unshift({ id: newId('sp'), day: today, at: Date.now(), cents: x.cents, note: x.note, ...(x.envId ? { envId: x.envId } : {}) }); }, t('left.spentToast', { amount: money(ctx, x.cents) })),
 }, `${x.note} ${money(ctx, x.cents)}`))) : el('p', { class: 'quiet small', text: t('dash.tapEmpty') }),
 ]) : null;
 const bills = ctx.state.money.bills.filter((b) => !b.done && b.nextDue).sort((a, b) => (a.nextDue < b.nextDue ? -1 : 1)).slice(0, 3);
@@ -22841,7 +22968,7 @@ if (placed() !== total) { status.textContent = t('split.errBalance'); return; }
 close();
 const splitId = newId('spl');
 ctx.commit((s) => {
-s.money.left.spends.unshift(...used.map((p) => ({ id: newId('sp'), day, cents: refund ? -p.cents : p.cents, note, catId: p.catId, splitId, ...(acctId ? { acctId } : {}) })));
+s.money.left.spends.unshift(...used.map((p) => ({ id: newId('sp'), day, cents: refund ? -p.cents : p.cents, note, catId: p.catId, splitId, at: Date.now(), ...(acctId ? { acctId } : {}) })));
 }, t('split.saved', { amount: money(ctx, total), n: used.length }));
 afterSave(ctx);
 } })]),
@@ -22865,7 +22992,7 @@ const save = (catId) => {
 const cents = entry.cents();
 if (!(cents > 0)) return;
 const refund = addDraft.refund;
-const x = { id: newId('sp'), day: addDraft.day || today, cents: refund ? -cents : cents, note: addDraft.note.trim().slice(0, 80), catId, ...(addDraft.acctId ? { acctId: addDraft.acctId } : {}) };
+const x = { id: newId('sp'), day: addDraft.day || today, cents: refund ? -cents : cents, note: addDraft.note.trim().slice(0, 80), catId, at: Date.now(), ...(addDraft.acctId ? { acctId: addDraft.acctId } : {}) };
 ctx.commit((s) => { s.money.left.spends.unshift(x); }, t(refund ? 'add.refundSaved' : 'add.saved', { amount: money(ctx, cents), category: catName(ctx, catId) }));
 afterSave(ctx);
 };
@@ -23026,7 +23153,7 @@ close();
 ctx.commit((s) => {
 if (once && arrived.get()) {
 s.finance.incomes = s.finance.incomes.filter((y) => y.id !== d.id);
-s.finance.received.unshift(makeReceived({ day, cents, note: label, acctId: acct.value || null }, { id: newId('rc') }));
+s.finance.received.unshift(makeReceived({ day, cents, note: label, acctId: acct.value || null, at: Date.now() }, { id: newId('rc') }));
 return;
 }
 const isRegular = !once && regular.get();
@@ -23171,14 +23298,14 @@ const d = day.value || today;
 const id = row ? row.id : newId(pick === 'out' ? 'sp' : 'rc');
 ctx.commit((s) => {
 if (pick === 'out') {
-const x = { id, day: d, cents: neg ? -cents : cents, note: note.value.trim().slice(0, 80), ...(env.value ? { envId: env.value } : {}), ...(acct.value ? { acctId: acct.value } : {}), ...(cat.value ? { catId: cat.value } : {}), ...(row && row.splitId ? { splitId: row.splitId } : {}) };
+const x = { id, day: d, cents: neg ? -cents : cents, note: note.value.trim().slice(0, 80), ...(env.value ? { envId: env.value } : {}), ...(acct.value ? { acctId: acct.value } : {}), ...(cat.value ? { catId: cat.value } : {}), ...(row && row.splitId ? { splitId: row.splitId } : {}), at: (row && s.money.left.spends.find((y) => y.id === id)?.at) || Date.now() };
 const i = s.money.left.spends.findIndex((y) => y.id === id);
 if (i >= 0) s.money.left.spends[i] = x; else s.money.left.spends.unshift(x);
 const w = wish && s.finance.wishes.find((y) => y.id === wish.id);
 if (w) { w.status = 'bought'; w.decided = today; }
 } else {
 const old = s.finance.received.find((y) => y.id === id);
-const x = makeReceived({ day: d, cents, note: note.value, incomeId: old ? old.incomeId : null, due: old ? old.due : null, acctId: acct.value || null }, { id });
+const x = makeReceived({ day: d, cents, note: note.value, incomeId: old ? old.incomeId : null, due: old ? old.due : null, acctId: acct.value || null, at: (old && old.at) || Date.now() }, { id });
 const i = s.finance.received.findIndex((y) => y.id === id);
 if (i >= 0) s.finance.received[i] = x; else s.finance.received.unshift(x);
 }
@@ -23450,7 +23577,7 @@ const cents = fnAmount(ctx, amount.value);
 if (from.value === to.value) { warn.textContent = t('fn.tr.same'); warn.hidden = false; return; }
 if (!cents) { amount.focus(); return; }
 close();
-const tr = makeTransfer({ day: day.value || today, fromId: from.value, toId: to.value, cents }, { id: newId('tr') });
+const tr = makeTransfer({ day: day.value || today, fromId: from.value, toId: to.value, cents, at: Date.now() }, { id: newId('tr') });
 ctx.commit((s) => { s.finance.transfers.unshift(tr); }, t('fn.tr.done', { amount: money(ctx, cents) }));
 },
 }, [
@@ -23517,6 +23644,24 @@ const rate = hkInput('db-rate', { type: 'text', inputmode: 'decimal', maxlength:
 const cardBox = el('input', { type: 'checkbox', id: 'db-card', checked: d.card });
 const card = { node: el('label', { class: 'checkrow', for: 'db-card' }, [cardBox, el('span', { class: 'switchrow__text' }, [el('span', { text: t('fn.db.card') }), el('span', { class: 'switchrow__body', text: t('fn.db.cardBody') })])]), get: () => cardBox.checked };
 const auto = fnSwitch('db-auto', t('fn.db.autopay'), t('fn.db.autopayBody'), d.autopay);
+const accts = ctx.state.finance.accounts;
+const payOpts = accts.filter((a) => a.kind !== 'credit' && (!a.closed || a.id === d.payFromId)).map((a) => [a.id, a.name]);
+const payFrom = hkSelect('db-payfrom', payOpts, debtPayFrom(ctx.state, d) || (payOpts[0] || [''])[0]);
+const cardOpts = [['', t('fn.db.cardAcctNone')], ...accts.filter((a) => a.kind === 'credit' && (!a.closed || a.id === d.cardAcctId)).map((a) => [a.id, a.name])];
+const cardAcct = hkSelect('db-cardacct', cardOpts, d.cardAcctId || '');
+const owedOn = (id) => { const a = accts.find((y) => y.id === id); return a ? -accountNow(ctx.state, a) : 0; };
+const whichBal = hkSelect('db-cardbal', [['card', ''], ['debt', '']], 'card');
+const whichBox = el('div', { class: 'stack stack--tight', id: 'db-cardbal-box' }, [el('label', { class: 'label', for: 'db-cardbal', text: t('fn.db.cardBal') }), whichBal, el('p', { class: 'quiet small', text: t('fn.db.cardBalBody') })]);
+const paintWhich = () => {
+const id = cardAcct.value;
+whichBox.hidden = !id || id === d.cardAcctId;
+if (whichBox.hidden) return;
+whichBal.options[0].textContent = t('fn.db.cardBalCard', { amount: money(ctx, owedOn(id)) });
+whichBal.options[1].textContent = t('fn.db.cardBalDebt', { amount: money(ctx, fnAmount(ctx, balance.value) || 0) });
+};
+cardAcct.addEventListener('change', paintWhich);
+balance.addEventListener('input', paintWhich);
+paintWhich();
 const typeSel = hkSelect('db-type', ['fixed', 'percent'].map((x) => [x, t(`fn.db.minType.${x}`)]), d.minType);
 const holdSel = hkSelect('db-hold', DEBT_HOLDS.map((x) => [x, t(`fn.db.hold.${x}`)]), d.hold);
 typeSel.addEventListener('change', () => paint());
@@ -23540,12 +23685,27 @@ class: 'stack',
 onSubmit: (e) => {
 e.preventDefault();
 if (!name.value.trim()) { name.focus(); return; }
-const bal = fnAmount(ctx, balance.value);
+let bal = fnAmount(ctx, balance.value);
 if (bal === null) { balance.focus(); return; }
 close();
+const linkTo = cardAcct.value || null;
+const newLink = linkTo && linkTo !== d.cardAcctId;
+const useCard = newLink && whichBal.value === 'card';
+if (useCard) bal = Math.max(0, owedOn(linkTo));
 const restart = !existing || bal !== d.balanceCents;
-const x = makeDebt({ ...d, name: name.value, balanceCents: bal, minType: typeSel.value, minCents: fnAmount(ctx, min.value), minPct: pct.value.replace(',', '.'), minFloorCents: fnAmount(ctx, floor.value), every: every.value, ratePct: rate.value.replace(',', '.'), nextDue: due.value, card: card.get(), hold: holdSel.value, autopay: auto.get(), ...(restart ? { startCents: bal, startDay: today } : {}) }, { id: d.id });
-ctx.commit((s) => fnSave(s.finance.debts, x), existing ? t('fn.db.saved', { name: x.name }) : t('fn.db.added', { name: x.name }));
+const now = Date.now();
+const x = makeDebt({ ...d, payFromId: payFrom.value || null, cardAcctId: linkTo, linkV: linkTo ? 2 : null, ...(newLink ? { linkDay: today, linkAt: now } : {}), ...(restart ? { interestNext: null } : {}), name: name.value, balanceCents: bal, minType: typeSel.value, minCents: fnAmount(ctx, min.value), minPct: pct.value.replace(',', '.'), minFloorCents: fnAmount(ctx, floor.value), every: every.value, ratePct: rate.value.replace(',', '.'), nextDue: due.value, card: card.get(), hold: holdSel.value, autopay: auto.get(), ...(restart ? { startCents: bal, startDay: today } : {}) }, { id: d.id });
+ctx.commit((s) => {
+fnSave(s.finance.debts, x);
+const ca = linkTo && (newLink || restart) && s.finance.accounts.find((y) => y.id === linkTo);
+if (ca) {
+if (!useCard) setBalance(ca, -bal, today);
+const sd = s.finance.debts.find((y) => y.id === x.id);
+sd.linkDay = today; sd.linkAt = now;
+sd.charges = sd.charges.filter((c) => c.kind !== 'card');
+sd.payments = sd.payments.filter((p) => p.kind !== 'refund');
+}
+}, existing ? t('fn.db.saved', { name: x.name }) : t('fn.db.added', { name: x.name }));
 },
 }, [
 field('db-name', t('fn.db.name'), name),
@@ -23556,6 +23716,9 @@ field('db-every', t('fn.db.everyLabel'), every),
 field('db-due', t('fn.db.due'), due),
 field('db-rate', t('fn.db.rate'), rate, t('fn.db.rateBody')),
 card.node,
+payOpts.length ? field('db-payfrom', t('fn.db.payFrom'), payFrom, t('fn.db.payFromBody')) : null,
+cardOpts.length > 1 ? field('db-cardacct', t('fn.db.cardAcct'), cardAcct, t('fn.db.cardAcctBody')) : null,
+cardOpts.length > 1 ? whichBox : null,
 field('db-hold', t('fn.db.hold'), holdSel, holdBody),
 auto.node,
 existing ? el('button', { class: 'btn btn--quiet', type: 'button', id: 'db-delete', text: t('fn.db.remove'), onClick: () => { close(); ctx.commit((s) => { s.finance.debts = s.finance.debts.filter((y) => y.id !== d.id); }, t('fn.db.removed', { name: d.name })); } }) : null,
@@ -23568,6 +23731,8 @@ const open = ctx.state.finance.debts.filter((x) => x.balanceCents > 0 || x.id ==
 const which = hkSelect('db-payment-which', open.map((x) => [x.id, x.name]), debtId);
 const amount = fnMoneyIn('db-payment-amount', null);
 const day = hkInput('db-payment-day', { type: 'date', value: today });
+const fromOpts = [...ctx.state.finance.accounts.filter((a) => a.kind !== 'credit' && !a.closed).map((a) => [a.id, a.name]), ['', t('fn.db.noAccount')]];
+const from = hkSelect('db-payment-from', fromOpts, '');
 const useMin = el('button', { class: 'btn btn--outline', type: 'button', id: 'db-pay-min' });
 const coverBox = el('input', { type: 'checkbox', id: 'db-payment-covers', checked: true });
 const coverText = el('span');
@@ -23575,6 +23740,7 @@ const cover = el('label', { class: 'checkrow', for: 'db-payment-covers' }, [cove
 const debt = () => ctx.state.finance.debts.find((x) => x.id === which.value);
 const paint = () => {
 const d = debt();
+from.value = d ? debtPayFrom(ctx.state, d) || '' : '';
 const min = d ? debtMinNow(d) : 0;
 useMin.textContent = t('fn.db.useMin', { amount: money(ctx, min) });
 useMin.hidden = !min;
@@ -23597,7 +23763,7 @@ const covers = !cover.hidden && coverBox.checked;
 ctx.commit((s) => {
 const x = s.finance.debts.find((y) => y.id === d.id);
 const next = x.nextDue;
-payDebt(x, { day: day.value || today, cents, id: newId('dp') });
+payDebt(x, { day: day.value || today, cents, id: newId('dp'), acctId: from.value || null });
 if (!covers) x.nextDue = next;
 }, t('fn.db.paid', { amount: money(ctx, Math.min(cents, d.balanceCents)) }));
 },
@@ -23605,6 +23771,7 @@ if (!covers) x.nextDue = next;
 hkField('db-payment-which', t('fn.db.which'), which),
 el('div', { class: 'stack stack--tight' }, [el('label', { class: 'label', for: 'db-payment-amount', text: t('fn.db.amountPaid') }), amount, el('div', {}, [useMin])]),
 hkField('db-payment-day', t('fn.in.date'), day),
+fromOpts.length > 1 ? hkField('db-payment-from', t('fn.db.paidFrom'), from) : null,
 cover,
 el('button', { class: 'btn btn--primary btn--block', type: 'submit', id: 'db-payment-save', text: t('fn.db.paySave') }),
 el('p', { class: 'quiet small', text: t('fn.db.payNote') }),
@@ -23641,9 +23808,9 @@ const added = d.charges.reduce((n, c) => n + c.cents, 0);
 const sign = (c) => `${c < 0 ? '−' : '+'}${money(ctx, Math.abs(c))}`;
 const line = (r, close) => el('li', { class: 'achist__row', id: r.id ? `dh-${r.id}` : null }, [
 el('div', { class: 'achist__top' }, [
-el('span', { class: 'grow', text: r.kind === 'start' ? t('fn.db.hStart') : r.kind === 'payment' ? t('fn.db.hPayment') : r.note || t('fn.db.hCharge') }),
-el('strong', { class: r.kind === 'payment' ? 'is-in' : r.kind === 'charge' ? 'is-out' : '', text: r.kind === 'start' ? money(ctx, r.cents) : sign(r.cents) }),
-r.kind === 'start' ? null : (() => {
+el('span', { class: 'grow', text: r.kind === 'start' ? t('fn.db.hStart') : r.kind === 'payment' ? t('fn.db.hPayment') : r.kind === 'interest' ? t('fn.db.hInterest') : r.note || t(r.kind === 'charge' ? 'fn.db.hCharge' : `fn.db.hKind.${r.kind}`) }),
+el('strong', { class: r.cents < 0 && r.kind !== 'start' ? 'is-in' : r.kind !== 'start' ? 'is-out' : '', text: r.kind === 'start' ? money(ctx, r.cents) : sign(r.cents) }),
+r.kind === 'start' || r.kind === 'card' || r.kind === 'refund' ? null : (() => {
 const label = t('fn.db.hRemove', { amount: money(ctx, Math.abs(r.cents)), when: longDate(r.day, true) });
 const b = el('button', { class: 'iconbtn dashbill__btn dashbill__btn--quiet', type: 'button', id: `dh-remove-${r.id}`, 'aria-label': label, title: label, onClick: () => {
 close();
@@ -23654,7 +23821,7 @@ return b;
 })(),
 ]),
 el('div', { class: 'achist__sub' }, [
-el('span', { class: `dashkind dashkind--${r.kind === 'payment' ? 'in' : r.kind === 'charge' ? 'debt' : 'start'}`, text: t(`fn.db.hKind.${r.kind}`) }),
+el('span', { class: `dashkind dashkind--${r.kind === 'payment' || r.kind === 'refund' ? 'in' : r.kind === 'start' ? 'start' : 'debt'}`, text: t(`fn.db.hKind.${r.kind}`) }),
 el('span', { class: 'quiet small grow', text: r.day ? longDate(r.day, true) : '' }),
 el('span', { class: 'quiet small', text: t('fn.db.hOwed', { amount: money(ctx, r.owed) }) }),
 ]),
@@ -25752,6 +25919,7 @@ commit(mutate, undoLabel, { action } = {}) {
 const before = clone(state);
 const next = clone(state);
 mutate(next);
+if (next.finance) syncCardDebts(next);
 if (config.target === 'demo') {
 const check = demoCheck(before, next, config.demoLimit || 40);
 if (!check.allowed) { render(); demoLimitToast(ctx); return; }
@@ -25769,6 +25937,7 @@ settleBills();
 replaceState(next, message) {
 const before = clone(state);
 state = normalise({ ...next, onboarded: true });
+syncCardDebts(state);
 persist();
 render(true);
 toast(message, { undo: () => { state = before; persist(); render(true); } });
@@ -25870,15 +26039,16 @@ function settleBills() {
 if (!state.onboarded) return;
 const today = todayFrom();
 const copy = clone(state);
-const n = settleAutopay(copy.money.bills, today) + settleDebtAutopay(copy.finance.debts, today, () => 'x');
-if (n) ctx.commit((s) => { settleAutopay(s.money.bills, today); settleDebtAutopay(s.finance.debts, today, () => newId('dp')); }, t(n === 1 ? 'bill.autoPaid1' : 'bill.autoPaidN', { n }));
+const debts = settleDebts(copy.finance.debts, today, () => 'x', copy);
+const n = settleAutopay(copy.money.bills, today) + debts.paid;
+if (n || debts.changed) ctx.commit((s) => { settleAutopay(s.money.bills, today); settleDebts(s.finance.debts, today, () => newId('dp'), s); }, n ? t(n === 1 ? 'bill.autoPaid1' : 'bill.autoPaidN', { n }) : null);
 }
 setInterval(() => checkHeadsUps(ctx), 20000);
 setTimeout(() => checkHeadsUps(ctx), 3000);
 window.__alp = ctx;
 }
 (function(){
-start({"target":"demo","channel":"release","buildId":"504a25b","version":"1.0.0","supportEmail":"info@theorganizedclub.com","demoLimit":40,"buyUrl":""});
+start({"target":"demo","channel":"release","buildId":"bb5167f","version":"1.0.0","supportEmail":"info@theorganizedclub.com","demoLimit":40,"buyUrl":""});
 })();
 })();</script>
 </body>
