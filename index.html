@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark light">
 <title>Planner de vie</title>
 <meta name="description" content="Un planner de vie apaisant pour les cerveaux TDAH, pour les jours qui ne se passent pas comme prévu.">
-<link rel="icon" href="./icons/icon-192.png?v=bb5167f">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=bb5167f">
+<link rel="icon" href="./icons/icon-192.png?v=b11a201">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=b11a201">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Planner de vie">
@@ -5453,7 +5453,7 @@ const BASE_STRINGS = {
 'tabhelp.habits.routines': 'Une routine est une courte liste d\'étapes à faire dans l\'ordre. Démarrer la déroule une étape à la fois avec un minuteur.\nLa version courte ne garde que les étapes que vous avez marquées, pour un jour difficile.',
 'tabhelp.habits.dopamine': 'De petits remontants quand votre cerveau a besoin d\'un coup de pouce, classés par durée : environ 2 minutes, 15 minutes ou une heure.\nFaites-en votre liste, ou laissez « Choisis-en un pour moi » choisir.',
 'tabhelp.goals.goals': 'Un objectif a vos raisons, des étapes, des tâches et habitudes liées, et une récompense. Ouvrez-en un pour vérifier qu\'il est SMARTER, classer ce qui vous motive, et nommer une croyance limitante et sa vérité.\nL\'anneau montre les progrès d\'après les étapes clés et les tâches.',
-'tabhelp.goals.vision': 'Des mots qui vous portent, pour la vie que vous voulez. Créez autant de tableaux que vous voulez.',
+'tabhelp.goals.vision': 'Des mots et des photos pour la vie que vous voulez. Les photos sont réduites sur votre appareil et jamais envoyées.',
 'tabhelp.goals.wheel': 'Notez huit domaines de vie de 1 à 10. La ligne pointillée montre la dernière fois. Les deux domaines les plus bas ont chacun un bouton pour un petit pas.',
 'tabhelp.goals.wins': 'Les victoires à retenir. Ajoutez les vôtres ; les routines et objectifs terminés ajoutent les leurs, et les tâches faites cette semaine sont suggérées. Secouez le bocal un jour de déprime.',
 'tabhelp.wellness.journal': 'Choisissez un journal en haut : quotidien, gratitude, priorités et objectifs, bilan du mois ou de l\'année, manifestation, prière, ou l\'un des vôtres (+ Nouveau journal). Le journal quotidien affiche votre humeur, énergie, sommeil, eau et mouvement du jour. Ajoutez vos propres questions à n\'importe quel journal, et retirez ceux que vous n\'utilisez pas. Chaque case est facultative et enregistrée au fur et à mesure.',
@@ -6270,7 +6270,7 @@ const BASE_STRINGS = {
 'goals.linkHabits': 'Relier des habitudes',
 'goals.noHabits': 'Vous n\'avez pas encore d\'habitude.',
 'goals.makeHabit': 'Créer une habitude',
-'vision.lede': 'Des mots pour la vie que vous construisez. Créez autant de tableaux que vous voulez.',
+'vision.lede': 'Des mots et des photos pour la vie que vous construisez. Créez autant de tableaux que vous voulez.',
 'vision.newBoard': 'Nouveau tableau',
 'vision.newBoardName': 'Tableau {n}',
 'vision.renameBoard': 'Renommer le tableau',
@@ -6291,7 +6291,7 @@ const BASE_STRINGS = {
 'vision.photoFailed': 'Impossible de lire cette photo. Essayez-en une autre.',
 'vision.photoAlt': 'Photo du tableau de visualisation',
 'vision.removed': 'Retiré du tableau',
-'vision.empty': 'Ce tableau est vide. Ajoutez un mot qui vous porte.',
+'vision.empty': 'Ce tableau est vide. Ajoutez un mot qui vous porte, ou une photo.',
 'wheel.lede': 'Notez chaque partie de votre vie de 1 à 10, selon votre ressenti aujourd\'hui. Il n\'y a pas de bonne réponse.',
 'wheel.chart': 'Votre roue de la vie',
 'wheel.chartLabel': 'Roue de la vie : {list}',
@@ -8237,12 +8237,10 @@ if (p.acctId === a.id) ev.push({ kind: 'debt', id: p.id, day: p.day, at: p.at, c
 if (d.cardAcctId === a.id && p.acctId !== a.id) ev.push({ kind: 'debt', id: `${p.id}:card`, day: p.day, at: p.at, cents: p.cents, note: d.name });
 }
 for (const c of a.checks) ev.push({ kind: 'check', id: c.id, day: c.day, at: c.at, set: c.cents });
-const isCheck = (e) => e.kind === 'check';
+const rank = (e) => (e.at ? e.at : e.kind === 'check' ? Number.MAX_SAFE_INTEGER : 0);
 ev.sort((x, y) => {
 if (x.day !== y.day) return x.day < y.day ? -1 : 1;
-if (isCheck(x) === isCheck(y)) return 0;
-if (x.at && y.at && x.at !== y.at) return x.at - y.at;
-return isCheck(x) - isCheck(y);
+return rank(x) - rank(y);
 });
 let bal = a.startCents || 0;
 let inC = 0; let outC = 0; let fixed = 0;
@@ -26048,7 +26046,7 @@ setTimeout(() => checkHeadsUps(ctx), 3000);
 window.__alp = ctx;
 }
 (function(){
-start({"target":"demo","channel":"release","buildId":"bb5167f","version":"1.0.0","supportEmail":"info@theorganizedclub.com","demoLimit":40,"buyUrl":""});
+start({"target":"demo","channel":"release","buildId":"b11a201","version":"1.0.0","supportEmail":"info@theorganizedclub.com","demoLimit":40,"buyUrl":""});
 })();
 })();</script>
 </body>
